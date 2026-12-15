@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MARO Translate Pro</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f7f6fc;
+      color: #25213a;
+      transition: .25s;
+    }
+    :root {
+      --purple: #7250d5;
+      --light: #eee9ff;
+      --border: #e8e4f1;
+      --surface: #fff;
+    }
+    body.dark {
+      background: #171522;
+      color: #f5f2ff;
+      --surface: #242132;
+      --border: #393449;
+      --light: #393052;
+    }
+    button, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: flex; min-height: 100vh; }
+    aside {
+      width: 245px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 22px 15px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 8px 7px 25px;
+      direction: ltr;
+    }
+    .logo {
+      width: 43px; height: 43px;
+      border-radius: 14px;
+      display: grid; place-items: center;
+      color: white; font-size: 23px; font-weight: bold;
+      background: linear-gradient(135deg,#9678f5,#5635bb);
+    }
+    .brand strong { font-size: 16px; }
+    .brand small { display: block; color: #988da9; margin-top: 4px; }
+    .nav-title {
+      color: #a49bb4; font-size: 12px;
+      margin: 20px 12px 9px;
+    }
+    .nav button {
+      width: 100%; border: 0; background: transparent;
+      color: inherit; padding: 13px 12px; border-radius: 11px;
+      text-align: right; margin: 3px 0;
+    }
+    .nav button.active, .nav button:hover {
+      background: var(--light); color: var(--purple);
+    }
+    main { flex: 1; min-width: 0; padding: 25px 32px; }
+    .topbar {
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 12px;
+      margin-bottom: 25px;
+    }
+    .topbar h2 { margin: 0; font-size: 21px; }
+    .top-actions { display: flex; gap: 9px; }
+    .icon-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      color: inherit; border-radius: 11px;
+      padding: 10px 13px;
+    }
+    .welcome { text-align: center; margin: 25px 0 24px; }
+    .welcome .big-logo {
+      margin: auto auto 12px; width: 58px; height: 58px;
+      border-radius: 19px; display: grid; place-items: center;
+      background: linear-gradient(135deg,#9678f5,#5635bb);
+      color: white; font-size: 29px; font-weight: bold;
+    }
+    .welcome h1 { margin: 0 0 8px; font-size: 27px; }
+    .welcome p { margin: 0; color: #968da7; }
+    .translation-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 19px;
+      box-shadow: 0 8px 30px #38216b0a;
+    }
+    .language-row {
+      display: grid; grid-template-columns: 1fr 48px 1fr;
+      align-items: center; gap: 12px; margin-bottom: 14px;
+    }
+    .language-row select, .settings select {
+      width: 100%; padding: 12px; border-radius: 11px;
+      border: 1px solid var(--border); color: inherit;
+      background: var(--surface);
+    }
+    .swap {
+      border: 0; background: var(--light); color: var(--purple);
+      border-radius: 12px; height: 43px; font-size: 20px;
+    }
+    .panels {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 13px;
+    }
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 15px; overflow: hidden;
+      background: var(--surface);
+    }
+    .panel textarea {
+      width: 100%; height: 185px; resize: vertical;
+      border: 0; outline: none; padding: 16px;
+      background: transparent; color: inherit;
+      font-size: 16px; line-height: 1.8;
+    }
+    .panel textarea::placeholder { color: #aaa3b8; }
+    .panel-footer {
+      display: flex; justify-content: space-between;
+      align-items: center; gap: 8px;
+      border-top: 1px solid var(--border);
+      padding: 9px 12px; color: #9991a8; font-size: 12px;
+    }
+    .mini-actions { display: flex; gap: 6px; }
+    .mini-actions button {
+      border: 0; background: transparent; color: inherit;
+      padding: 5px; border-radius: 7px;
+    }
+    .mini-actions button:hover { background: var(--light); color: var(--purple); }
+    .translate-row {
+      display: flex; justify-content: space-between;
+      align-items: center; gap: 12px; margin-top: 17px;
+      flex-wrap: wrap;
+    }
+    .settings { display: flex; gap: 9px; flex-wrap: wrap; }
+    .settings select { width: auto; min-width: 145px; }
+    .primary {
+      border: 0; color: white; background: var(--purple);
+      padding: 12px 25px; border-radius: 10px;
+      font-weight: bold;
+    }
+    .primary:hover { background: #5d3bc0; }
+    .hint { color: #a29aad; font-size: 12px; margin-top: 13px; }
+    .section {
+      margin-top: 25px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 17px;
+      padding: 18px;
+    }
+    .section-head {
+      display: flex; justify-content: space-between;
+      align-items: center; gap: 12px;
+    }
+    .section h3 { margin: 0; font-size: 17px; }
+    .section-head input {
+      width: min(230px, 55%); padding: 10px;
+      border: 1px solid var(--border); border-radius: 9px;
+      background: var(--surface); color: inherit;
+    }
+    .history-item {
+      display: flex; justify-content: space-between;
+      gap: 12px; align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding: 13px 2px;
+    }
+    .history-item:last-child { border: 0; }
+    .history-text { min-width: 0; }
+    .history-text p {
+      margin: 4px 0; overflow-wrap: anywhere;
+      color: #948ba3; font-size: 13px;
+    }
+    .history-item button {
+      border: 0; background: var(--light); color: var(--purple);
+      border-radius: 8px; padding: 8px;
+    }
+    .empty { color: #a49bad; text-align: center; padding: 20px; }
+    .toast {
+      position: fixed; bottom: 22px; left: 50%;
+      transform: translateX(-50%);
+      background: #282239; color: white; padding: 12px 18px;
+      border-radius: 10px; display: none; z-index: 10;
+    }
+    @media(max-width:850px) {
+      aside { width: 190px; }
+      main { padding: 20px; }
+    }
+    @media(max-width:650px) {
+      .app { display: block; }
+      aside {
+        display: none; position: fixed; z-index: 5;
+        right: 0; top: 0; bottom: 0; width: 260px;
+        box-shadow: 0 0 0 100vw #0007;
+      }
+      aside.open { display: block; }
+      main { padding: 16px 12px; }
+      .panels { grid-template-columns: 1fr; }
+      .panel textarea { height: 145px; }
+      .welcome { margin-top: 18px; }
+      .welcome h1 { font-size: 23px; }
+      .translate-row { align-items: stretch; }
+      .translate-row .primary { width: 100%; }
+      .settings { width: 100%; }
+      .settings select { flex: 1; min-width: 0; }
+      .language-row { grid-template-columns: 1fr 42px 1fr; gap: 7px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+  <rect x="5" y="12" width="65" height="88" rx="13" fill="#7C3AED"/>
+  <rect x="50" y="25" width="65" height="83" rx="13" fill="#FFFFFF"/>
+  <path d="M50 25 H102 Q115 25 115 38 V95 L77 68 Z" fill="#EDE9FE"/>
+  <text x="37" y="72" text-anchor="middle" font-size="43" font-weight="bold" fill="white">M</text>
+  <text x="83" y="79" text-anchor="middle" font-size="38" font-weight="bold" fill="#6D28D9">文</text>
+  <path d="M25 108 H48 M42 102 L48 108 L42 114" fill="none" stroke="#7C3AED" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M95 8 H72 M78 2 L72 8 L78 14" fill="none" stroke="#7C3AED" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></div>
+      <div><strong>MARO Translate Pro</strong><small>Smart Translation</small></div>
+    </div>
+    <div class="nav-title">القائمة الرئيسية</div>
+    <div class="nav">
+      <button class="active">🏠 الرئيسية</button>
+      <button onclick="showHistory()">🕘 سجل الترجمات</button>
+      <button onclick="showSaved()">⭐ المحفوظات</button>
+      <button onclick="document.getElementById('sourceText').focus()">🌐 الترجمة النصية</button>
+      <button onclick="speakResult()">🎤 الترجمة الصوتية</button>
+    </div>
+    <div class="nav-title">التخصيص</div>
+    <div class="nav">
+      <button onclick="toggleTheme()">🌙 الوضع الليلي</button>
+      <button onclick="showSettings()">⚙️ الإعدادات</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <button class="icon-btn" onclick="toggleSidebar()">☰</button>
+      <h2>لوحة الترجمة</h2>
+      <div class="top-actions">
+        <button class="icon-btn" onclick="toggleTheme()" title="الوضع الليلي">🌙</button>
+      </div>
+    </div>
+
+    <div class="welcome">
+      <div class="big-logo">
+  <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+  <rect x="5" y="12" width="65" height="88" rx="13" fill="#7C3AED"/>
+  <rect x="50" y="25" width="65" height="83" rx="13" fill="#FFFFFF"/>
+  <path d="M50 25 H102 Q115 25 115 38 V95 L77 68 Z" fill="#EDE9FE"/>
+  <text x="37" y="72" text-anchor="middle" font-size="43" font-weight="bold" fill="white">M</text>
+  <text x="83" y="79" text-anchor="middle" font-size="38" font-weight="bold" fill="#6D28D9">文</text>
+  <path d="M25 108 H48 M42 102 L48 108 L42 114" fill="none" stroke="#7C3AED" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M95 8 H72 M78 2 L72 8 L78 14" fill="none" stroke="#7C3AED" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+      <h1>MARO Translate Pro</h1>
+      <p>ترجمة ذكية تفهم المعنى والسياق</p>
+    </div>
+
+    <section class="translation-card">
+      <div class="language-row">
+        <select id="fromLang">
+          <option value="ar">العربية</option>
+          <option value="en" selected>الإنجليزية</option>
+          <option value="fr">الفرنسية</option>
+          <option value="de">الألمانية</option>
+          <option value="es">الإسبانية</option>
+        </select>
+        <button class="swap" onclick="swapLanguages()" title="تبديل اللغات">⇄</button>
+        <select id="toLang">
+          <option value="ar" selected>العربية</option>
+          <option value="en">الإنجليزية</option>
+          <option value="fr">الفرنسية</option>
+          <option value="de">الألمانية</option>
+          <option value="es">الإسبانية</option>
+        </select>
+      </div>
+
+      <div class="panels">
+        <div class="panel">
+          <textarea id="sourceText" placeholder="اكتب النص الذي تريد ترجمته..." oninput="updateCount()"></textarea>
+          <div class="panel-footer">
+            <span id="wordCount">0 كلمة</span>
+            <div class="mini-actions">
+              <button onclick="copyText('sourceText')">📋 نسخ</button>
+              <button onclick="clearText()">✕ مسح</button>
+              <button onclick="speakSource()">🔊 استماع</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <textarea id="resultText" placeholder="ستظهر الترجمة هنا..." readonly></textarea>
+          <div class="panel-footer">
+            <span>الترجمة</span>
+            <div class="mini-actions">
+              <button onclick="copyText('resultText')">📋 نسخ</button>
+              <button onclick="speakResult()">🔊 استماع</button>
+              <button onclick="saveTranslation()">⭐ حفظ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="translate-row">
+        <div class="settings">
+          <select id="style">
+            <option>ترجمة ذكية</option>
+            <option>ترجمة عادية</option>
+            <option>ترجمة احترافية</option>
+            <option>ترجمة طبيعية</option>
+          </select>
+          <select id="dialect">
+            <option>بدون لهجة محددة</option>
+            <option>مصري</option>
+            <option>فصحى</option>
+            <option>أمريكي</option>
+            <option>بريطاني</option>
+          </select>
+        </div>
+        <button class="primary" onclick="translateText()">ترجم الآن</button>
+      </div>
+      <p class="hint">⌨️ اختصار الترجمة: Ctrl + Enter — المسح: Esc</p>
+    </section>
+
+    <section class="section" id="historySection">
+      <div class="section-head">
+        <h3>🕘 الترجمات الأخيرة</h3>
+        <input id="searchHistory" placeholder="ابحث في الترجمات..." oninput="renderHistory()">
+      </div>
+      <div id="historyList"><div class="empty">لسه مفيش ترجمات محفوظة.</div></div>
+      <div class="section-title">⭐ الترجمات المفضلة</div>
+<div id="favoritesList">
+  <div class="empty">لسه مفيش ترجمات مفضلة.</div>
+</div>
+    </section>
+
+<section id="settingsSection" style="display:none; padding:20px;">
+  <h2>⚙️ الإعدادات المتقدمة</h2>
+  <p>خصص تجربة الترجمة بالطريقة اللي تناسبك.</p>
+
+  <div class="translation-card">
+    <h3>🌐 إعدادات الترجمة</h3>
+
+    <label>أسلوب الترجمة</label>
+    <select id="translationStyle">
+      <option value="normal">عادي</option>
+      <option value="professional">احترافي</option>
+      <option value="natural">طبيعي</option>
+      <option value="smart">ذكي</option>
+    </select>
+
+    <br><br>
+
+<label>اللغة الافتراضية</label>
+<select id="defaultLanguage">
+  <option value="ar">العربية</option>
+  <option value="en">English</option>
+  <option value="fr">Français</option>
+  <option value="de">Deutsch</option>
+  <option value="es">Español</option>
+</select>
+
+
+    <br><br>
+
+    <label>اللهجة المفضلة</label>
+    <select id="dialect">
+      <option value="egyptian">المصرية</option>
+      <option value="msa">العربية الفصحى</option>
+      <option value="american">الإنجليزية الأمريكية</option>
+      <option value="british">الإنجليزية البريطانية</option>
+    </select>
+  </div>
+
+  <div class="translation-card">
+    <h3>🎨 المظهر</h3>
+    <button onclick="toggleTheme()">تغيير الوضع الليلي 🌙</button>
+    <button onclick="saveSettings()">💾 حفظ الإعدادات</button>
+  </div>
+
+  <div class="translation-card">
+    <h3>🔔 تفضيلات الاستخدام</h3>
+    <label>
+      <input type="checkbox" id="autoTranslateSetting" checked>
+      الترجمة التلقائية أثناء الكتابة
+    </label>
+  </div>
+
+  <button onclick="closeSettings()">العودة للرئيسية ←</button>
+</section>
+
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  let history = JSON.parse(localStorage.getItem('maroHistory') || '[]');
+  let saved = JSON.parse(localStorage.getItem('maroSaved') || '[]');
+
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.style.display = 'block';
+    setTimeout(() => toast.style.display = 'none', 2300);
+  }
+
+function enableAutoSaveSettings() {
+  const settingIds = [
+    'translationStyle',
+    'defaultLanguage',
+    'dialect',
+    'autoTranslateSetting'
+  ];
+
+  settingIds.forEach(id => {
+    const element = document.getElementById(id);
+
+    if (element) {
+      element.addEventListener('change', saveSettings);
+    }
+  });
+}
+
+  function toggleTheme() {
+    document.body.classList.toggle('dark');
+    localStorage.setItem('maroDark', document.body.classList.contains('dark'));
+  }
+  if (localStorage.getItem('maroDark') === 'true') document.body.classList.add('dark');
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+
+  function updateCount() {
+    const value = document.getElementById('sourceText').value.trim();
+    const count = value ? value.split(/\s+/).length : 0;
+    document.getElementById('wordCount').textContent = count + ' كلمة';
+  }
+
+  function swapLanguages() {
+    const from = document.getElementById('fromLang');
+    const to = document.getElementById('toLang');
+    [from.value, to.value] = [to.value, from.value];
+    const source = document.getElementById('sourceText');
+    const result = document.getElementById('resultText');
+    [source.value, result.value] = [result.value, source.value];
+    updateCount();
+    localStorage.setItem('maroFromLang', from.value);
+localStorage.setItem('maroToLang', to.value);
+  }
+
+  function clearText() {
+    document.getElementById('sourceText').value = '';
+    document.getElementById('resultText').value = '';
+    updateCount();
+  }
+
+  async function copyText(id) {
+    const value = document.getElementById(id).value;
+    if (!value) return showToast('مفيش نص لنسخه');
+    try {
+      await navigator.clipboard.writeText(value);
+      showToast('تم النسخ بنجاح ✓');
+    } catch {
+      showToast('تعذر النسخ، حاول تحديد النص ونسخه يدويًا');
+    }
+  }
+
+  function speak(id, lang) {
+    const value = document.getElementById(id).value;
+    if (!value) return showToast('مفيش نص للاستماع');
+    if (!('speechSynthesis' in window)) return showToast('المتصفح لا يدعم القراءة الصوتية');
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(value);
+    utterance.lang = lang;
+    speechSynthesis.speak(utterance);
+  }
+  function speakSource() {
+    speak('sourceText', document.getElementById('fromLang').value);
+  }
+  function speakResult() {
+    speak('resultText', document.getElementById('toLang').value);
+  }
+
+  function saveTranslation() {
+    const original = document.getElementById('sourceText').value.trim();
+    const translated = document.getElementById('resultText').value.trim();
+    if (!original || !translated) return showToast('ترجم نص الأول علشان تحفظه');
+    saved.unshift({original, translated, date: new Date().toLocaleString('ar-EG')});
+    localStorage.setItem('maroSaved', JSON.stringify(saved));
+    showToast('تم حفظ الترجمة في المفضلة ⭐');
+  }
+
+  async function translateText() {
+  const source = document.getElementById('sourceText').value.trim();
+  const resultBox = document.getElementById('resultText');
+  const from = document.getElementById('fromLang').value;
+  const to = document.getElementById('toLang').value;
+
+localStorage.setItem('maroFromLang', from);
+localStorage.setItem('maroToLang', to);
+
+  if (!source) {
+    return showToast('اكتب النص الأول');
+  }
+
+  if (from === to) {
+    resultBox.value = source;
+    return;
+  }
+
+  resultBox.value = 'جاري الترجمة...';
+
+  try {
+   const response = await fetch('http://localhost:3000/api/translate', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    text: source,
+    from: from,
+    to: to,
+    style: document.getElementById('translationStyle')?.value || 'natural',
+    dialect: document.getElementById('dialect')?.value || 'standard'
+  })
+});
+
+if (!response.ok) {
+  throw new Error('Translation request failed');
+}
+
+const data = await response.json();
+
+resultBox.value = data.translation;
+    if (typeof history !== 'undefined' && Array.isArray(history)) {
+      history.unshift({
+        original: source,
+        translated: resultBox.value,
+        date: new Date().toLocaleString('ar-EG')
+      });
+
+      localStorage.setItem('maroHistory', JSON.stringify(history));
+      if (typeof renderHistory === 'function') renderHistory();
+    }
+
+    showToast('تمت الترجمة بنجاح 💜');
+
+  } catch (error) {
+    resultBox.value = '';
+    showToast('حصل خطأ في الترجمة، تأكد من الإنترنت وحاول تاني');
+    console.error(error);
+  }
+}
+
+  function renderHistory() {
+  const list = document.getElementById('historyList');
+  const query = (document.getElementById('searchHistory').value || '').toLowerCase();
+
+  const items = history
+    .map((item, index) => ({ ...item, originalIndex: index }))
+    .filter(item =>
+      (item.original + ' ' + item.translated).toLowerCase().includes(query)
+    );
+
+  if (!items.length) {
+    list.innerHTML = '<div class="empty">لا توجد ترجمات مطابقة.</div>';
+    return;
+  }
+
+  list.innerHTML = items.map(item => `
+    <div class="history-item">
+      <div class="history-text">
+        <strong>${escapeHTML(item.original)}</strong>
+        <p>${escapeHTML(item.translated)}</p>
+      </div>
+      <button onclick="reuseTranslation(${item.originalIndex})">إعادة الاستخدام</button>
+      <button onclick="saveFavorite(${item.originalIndex})">⭐ حفظ</button>
+      <button onclick="deleteHistoryItem(${item.originalIndex})">حذف</button>
+    </div>
+  `).join('');
+}
+
+function deleteHistoryItem(index) {
+  history.splice(index, 1);
+  localStorage.setItem('maroHistory', JSON.stringify(history));
+  renderHistory();
+  showToast('تم حذف الترجمة');
+}
+
+let favorites = JSON.parse(localStorage.getItem('maroFavorites') || '[]');
+
+function saveFavorite(index) {
+  const item = history[index];
+  if (!item) return;
+
+  const exists = favorites.some(f =>
+    f.original === item.original && f.translated === item.translated
+  );
+
+  if (exists) {
+    showToast('الترجمة محفوظة بالفعل ⭐');
+    return;
+  }
+
+  favorites.push(item);
+  localStorage.setItem('maroFavorites', JSON.stringify(favorites));
+  renderFavorites();
+  showToast('تم حفظ الترجمة في المفضلة ⭐');
+}
+
+function deleteFavorite(index) {
+  favorites.splice(index, 1);
+  localStorage.setItem('maroFavorites', JSON.stringify(favorites));
+  renderFavorites();
+}
+
+function renderFavorites() {
+  const list = document.getElementById('favoritesList');
+  if (!list) return;
+
+  if (!favorites.length) {
+    list.innerHTML = '<div class="empty">لا توجد ترجمات مفضلة.</div>';
+    return;
+  }
+
+  list.innerHTML = favorites.map((item, index) => `
+    <div class="history-item">
+      <div class="history-text">
+        <strong>${escapeHTML(item.original)}</strong>
+        <p>${escapeHTML(item.translated)}</p>
+      </div>
+      <button onclick="deleteFavorite(${index})">حذف</button>
+    </div>
+  `).join('');
+}
+
+  function escapeHTML(text) {
+    return String(text).replace(/[&<>"']/g, char => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[char]));
+  }
+
+  function reuseTranslation(index) {
+  const item = history[index];
+
+  if (!item) return;
+
+  document.getElementById('sourceText').value = item.original;
+  document.getElementById('resultText').value = item.translated;
+
+  updateCount();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  showToast('تمت إعادة استخدام الترجمة 💜');
+}
+
+  function showHistory() {
+    document.getElementById('historySection').scrollIntoView({behavior:'smooth'});
+    document.getElementById('sidebar').classList.remove('open');
+  }
+  
+  function showSaved() {
+  document.getElementById('sidebar').classList.remove('open');
+
+  renderFavorites();
+
+  document.getElementById('favoritesList').scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+}
+
+function showSettings() {
+  document.getElementById('settingsSection').style.display = 'block';
+  document.getElementById('sidebar').classList.remove('open');
+
+  document.getElementById('settingsSection').scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+}
+
+function closeSettings() {
+  document.getElementById('settingsSection').style.display = 'none';
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+}
+
+function saveSettings() {
+  const settings = {
+    style: document.getElementById('translationStyle').value,
+    defaultLanguage: document.getElementById('defaultLanguage').value,
+    dialect: document.getElementById('dialect').value,
+    autoTranslate: document.getElementById('autoTranslateSetting').checked
+  };
+
+  localStorage.setItem('maroSettings', JSON.stringify(settings));
+  showToast('تم حفظ الإعدادات 💜');
+}
+
+function loadSettings() {
+  const settings = JSON.parse(localStorage.getItem('maroSettings') || '{}');
+
+  if (settings.style) {
+    document.getElementById('translationStyle').value = settings.style;
+  }
+
+if (settings.defaultLanguage) {
+  document.getElementById('fromLang').value = settings.defaultLanguage;
+}
+
+  if (settings.defaultLanguage) {
+    document.getElementById('defaultLanguage').value = settings.defaultLanguage;
+  }
+
+  if (settings.dialect) {
+    document.getElementById('dialect').value = settings.dialect;
+  }
+
+  if (settings.autoTranslate !== undefined) {
+    document.getElementById('autoTranslateSetting').checked = settings.autoTranslate;
+  }
+}
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') clearText();
+    if (event.ctrlKey && event.key === 'Enter') translateText();
+  });
+
+let autoTranslateTimer;
+
+document.getElementById('sourceText').addEventListener('input', function () {
+  clearTimeout(autoTranslateTimer);
+
+  const autoSetting = document.getElementById('autoTranslateSetting');
+
+  if (autoSetting && !autoSetting.checked) return;
+
+  const source = this.value.trim();
+
+  if (!source) {
+    document.getElementById('resultText').value = '';
+    return;
+  }
+
+  autoTranslateTimer = setTimeout(() => {
+    translateText();
+  }, 1000);
+});
+  renderHistory();
+  renderFavorites();
+  loadSettings();
+  const savedFromLang = localStorage.getItem('maroFromLang');
+const savedToLang = localStorage.getItem('maroToLang');
+
+if (savedFromLang) {
+  document.getElementById('fromLang').value = savedFromLang;
+}
+
+if (savedToLang) {
+  document.getElementById('toLang').value = savedToLang;
+}
+  enableAutoSaveSettings();
+</script>
+</body>
+</html>
